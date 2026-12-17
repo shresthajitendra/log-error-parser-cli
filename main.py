@@ -1,3 +1,4 @@
+import sys
 DEFAULT_SEVERITIES = ("WARNING", "ERROR", "CRITICAL")
 
 def classify_line(line , severities=DEFAULT_SEVERITIES):
@@ -28,5 +29,20 @@ def parse_log_file(file_path, severities=DEFAULT_SEVERITIES):
         "matches": matches
     }
            
+def main():
+    if len(sys.argv)>1:
+        file_path = sys.argv[1]
+    else:
+        print("Enter the path to the log file:")
+        file_path = input().strip()
+    result = parse_log_file(file_path)
+    print(f"Total lines: {result['total_lines']}")
+    print("Severity counts:")
+    for severity, count in result["severity_counts"].items():
+        print(f"  {severity}: {count}")
+    print("Message counts:")
+    for message, count in result["messages_counts"].items():
+        print(f"  [{count}x] {message}")
 
-
+if __name__ == "__main__":
+    main()   
