@@ -1,4 +1,5 @@
 import sys
+from pathlib import Path
 DEFAULT_SEVERITIES = ("WARNING", "ERROR", "CRITICAL")
 
 def classify_line(line , severities=DEFAULT_SEVERITIES):
@@ -38,11 +39,32 @@ def main():
     result = parse_log_file(file_path)
     print(f"Total lines: {result['total_lines']}")
     print("Severity counts:")
+
     for severity, count in result["severity_counts"].items():
         print(f"  {severity}: {count}")
     print("Message counts:")
     for message, count in result["messages_counts"].items():
         print(f"  [{count}x] {message}")
+
+    print("Matches:")
+    for line_number, severity, line in result["matches"]:
+        print(f"  Line {line_number} [{severity}]: {line}")
+
+    report_path = Path("reports") / "report.txt"
+    report_path.parent.mkdir(exist_ok=True)
+    with open(report_path, "w", encoding="utf-8") as report_file:
+        report_file.write(f"Total lines: {result['total_lines']}\n")
+        report_file.write("Severity counts:\n")
+        for severity, count in result["severity_counts"].items():
+            report_file.write(f"  {severity}: {count}\n")
+        report_file.write("Message counts:\n")
+        for message, count in result["messages_counts"].items():
+            report_file.write(f"  [{count}x] {message}\n")
+        report_file.write("Matches:\n")
+        for line_number, severity, line in result["matches"]:
+            report_file.write(f"  Line {line_number} [{severity}]: {line}\n")
+
+    print(f"\nReport saved to {report_path}")
 
 if __name__ == "__main__":
     main()   
